@@ -1,48 +1,93 @@
 package main
 
 import (
-	"unicode" 
+	"fmt"
+	"unicode"
 )
 
 type tokenitem struct {
-	tokentype string,
-	tokenvalue string,
+	tokentype  map[string]string // type:paren
+	tokenvalue map[string]rune // value:)
 }
 
 //TODO: determine input type (mostly a map)
-func tokenizer(input <tftype>) whattoreturn {
-	current := 0
-	//TODO: convert tokens to a map of struct
-	tokens := make([]int,0,10)
-
+func tokenizer(input string) []tokenitem {
+	var current int = 0
+	var tokens = make([]tokenitem,0,100)
+	var temp tokenitem
 	for current < len(input) {
-		var char = input[current]
-		// so input is a map? 
-		if char == "(" {
-			//TODO: append struct to tokens
-
+		var curr_char rune = rune(input[current])
+		if curr_char == '(' {
+			temp.tokentype["type"] = "paren"
+			temp.tokenvalue["value"] = '('
+			tokens = append(tokens, temp)
 			current++
 			continue
 		}
-		if char == ")" {
-			//TODO: apped struct to tokens
-
+		if curr_char == ')' {
+			temp.tokentype["type"] = "paren"
+			temp.tokenvalue["value"] = ')'
+			tokens = append(tokens, temp)
 			current++
 			continue
 		}
-		const WHITESPACE = /\s/;
-		if unicode.IsLetter(WHITESPACE) { 
+		if unicode.IsSpace(curr_char) {
 			current++
 			continue
-		} 
-
-		const NUMBERS = /[0-9]/; 
-		//isn't there supposed to be regex?:w
-		for unicode.IsNumber(NUMBERS) {
-			value += char
-			char = input[++current]
 		}
+
+		if unicode.IsNumber(curr_char) {
+			var value rune
+
+			for unicode.IsNumber(curr_char) {
+				value += curr_char
+				current = current+1
+				curr_char = rune(input[current])
+			}
+
+			temp.tokentype["type"] = "number"
+			temp.tokenvalue["value"] = value
+			tokens = append(tokens, temp)
 
 		//TODO: push tokenitem into token array
-		continue
+			continue
+		}
 
+		if curr_char == '"'{
+			var value rune
+			current = current + 1
+			curr_char = rune(input[current])
+			for curr_char != '"' {
+				value += curr_char
+				current = current + 1
+				curr_char = rune(input[current])
+			}
+			current = current +1
+			curr_char = rune(input[current])
+
+			temp.tokentype["type"] = "string"
+			temp.tokenvalue["value"] = value
+			tokens = append(tokens, temp)
+			continue
+		}
+
+
+		if unicode.IsLetter(curr_char) {
+			var value rune
+
+			for unicode.IsLetter(curr_char) {
+				value += curr_char
+				current = current + 1
+				curr_char = rune(input[current])
+			}
+			temp.tokentype["type"] = "name"
+			temp.tokenvalue["value"] = value
+			tokens = append(tokens, temp)
+			continue
+		}
+
+		fmt.Println("I dont know what this character is")
+
+	}
+	return tokens
+}
